@@ -1,0 +1,292 @@
+{
+  "name": "AI Marketing Automation - Gemini",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4c0683ea-e3f9-4096-b7bc-9b24f24b3b30",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f001",
+              "name": "business_name",
+              "value": "Aditya AI Agency",
+              "type": "string"
+            },
+            {
+              "id": "f002",
+              "name": "business_type",
+              "value": "AI Automation Agency",
+              "type": "string"
+            },
+            {
+              "id": "f003",
+              "name": "product_or_service",
+              "value": "AI marketing and automation services for small businesses",
+              "type": "string"
+            },
+            {
+              "id": "f004",
+              "name": "target_audience",
+              "value": "Small business owners",
+              "type": "string"
+            },
+            {
+              "id": "f005",
+              "name": "platform",
+              "value": "Instagram",
+              "type": "string"
+            },
+            {
+              "id": "f006",
+              "name": "campaign_goal",
+              "value": "Generate leads and increase awareness",
+              "type": "string"
+            },
+            {
+              "id": "f007",
+              "name": "tone",
+              "value": "Friendly, professional and persuasive",
+              "type": "string"
+            },
+            {
+              "id": "f008",
+              "name": "offer",
+              "value": "Free initial consultation",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "59684409-44e5-4850-bc0d-2b024cfe7de1",
+      "name": "Campaign Details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { contents: [{ parts: [{ text: 'You are an expert digital marketer. Create one ready-to-publish marketing campaign for the following business. Return clear sections: Campaign Idea, Headline, Social Media Caption, Call To Action, 5 Hashtags, and 3 Ad Copy Variations. Do not invent facts or guarantees. Business: ' + $json.business_name + '. Business type: ' + $json.business_type + '. Service: ' + $json.product_or_service + '. Audience: ' + $json.target_audience + '. Platform: ' + $json.platform + '. Goal: ' + $json.campaign_goal + '. Tone: ' + $json.tone + '. Offer: ' + $json.offer }] }] } }}",
+        "options": {}
+      },
+      "id": "e89473c7-e553-4961-bc1e-e8d82b8598a2",
+      "name": "Generate Campaign with Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $json;\nconst campaign = response.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\\n') || 'No campaign text returned. Check your Gemini API key and API response.';\nreturn [{ json: { campaign, generated_at: new Date().toISOString(), status: campaign.startsWith('No campaign') ? 'check_error' : 'generated' } }];"
+      },
+      "id": "beb70c60-cd8d-4281-94f2-368789518bc4",
+      "name": "Format Marketing Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a2v5wXjTFIjHeNVIkzlGG-ozJNY7znPVQ9vbvGpN6zY",
+          "mode": "list",
+          "cachedResultName": "Ai Marketing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a2v5wXjTFIjHeNVIkzlGG-ozJNY7znPVQ9vbvGpN6zY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a2v5wXjTFIjHeNVIkzlGG-ozJNY7znPVQ9vbvGpN6zY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "campaign": "={{ $json.campaign }}",
+            "generated_at": "={{ $json.generated_at }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "campaign",
+              "displayName": "campaign",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "generated_at",
+              "displayName": "generated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        0
+      ],
+      "id": "e467d807-b0b9-4ec7-ad6f-279d78e00708",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RyKnlzIYH4mRml6u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "adityarokade2004@gmail.com",
+        "subject": "New AI Marketing Campaign Generated 🚀",
+        "message": "=<h2>AI Marketing Campaign Report</h2>  <h3>Generated Campaign:</h3>  <p>{{ $json.campaign }}</p>  <hr>  <p><b>Generated At:</b> {{ $json.generated_at }}</p>  <p><b>Status:</b> {{ $json.status }}</p>  <p>Powered by Aditya AI Agency</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "4478ce23-822c-4501-9c7e-0610b27bec5c",
+      "name": "Send a message",
+      "webhookId": "f40143ce-4fa9-4397-bb59-894a0f68d6b9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EeOe1z9rx44N47us",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Campaign Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campaign Details": {
+      "main": [
+        [
+          {
+            "node": "Generate Campaign with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Campaign with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Format Marketing Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Marketing Output": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "059ae4a2-bad6-4cac-8801-8bad1b431969",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9bb2ab1a49ba4c0e99e4ae77b8db58c1d20e1956a20674e9e0f719996a88fe56"
+  },
+  "nodeGroups": [],
+  "id": "QbAPJPYo2HjMJbZD",
+  "tags": []
+}
